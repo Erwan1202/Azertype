@@ -16,6 +16,15 @@ pub enum CharStatus {
     Pending,
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct Stats {
+    pub mpm: f64,
+    pub cpm: f64,
+    pub accuracy: f64,
+    pub errors: u32,
+    pub per_key_errors: HashMap<char, u32>,
+}
+
 pub struct Engine {
     target: Vec<char>,
     pos: usize,
@@ -85,6 +94,26 @@ impl Engine {
             CharStatus::Pending
         }
     }
+
+    pub fn stats(&self, elapsed: std::time::Duration) -> Stats {
+        let minutes = elapsed.as_secs_f64() / 60.0;
+        let correct = self.pos as f64;
+        let cpm = if minutes > 0.0 { correct / minutes } else { 0.0 };
+        let mpm = cpm / 5.0;
+        let total = self.pos as u32 + self.errors;
+        let accuracy = if total > 0 {
+            (self.pos as f64 / total as f64) * 100.0
+        } else {
+            100.0
+        };
+        Stats {
+            mpm,
+            cpm,
+            accuracy,
+            errors: self.errors,
+            per_key_errors: self.per_key_errors.clone(),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -142,5 +171,38 @@ mod tests {
         e.input('a');
         assert_eq!(e.status_at(0), CharStatus::Correct);
         assert_eq!(e.status_at(1), CharStatus::Current);
+    }
+
+    #[test]
+    fn stats_perfect_run() {
+        let mut e = Engine::new("abcde");
+        for c in "abcde".chars() {
+            e.input(c);
+        }
+        let s = e.stats(std::time::Duration::from_secs(60));
+        assert_eq!(s.cpm, 5.0);
+        assert_eq!(s.mpm, 1.0);
+        assert_eq!(s.accuracy, 100.0);
+        assert_eq!(s.errors, 0);
+    }
+
+    #[test]
+    fn stats_accuracy_with_errors() {
+        let mut e = Engine::new("ab");
+        e.input('z');
+        e.input('a');
+        e.input('b');
+        let s = e.stats(std::time::Duration::from_secs(60));
+        assert!((s.accuracy - 66.6667).abs() < 0.01);
+        assert_eq!(s.errors, 1);
+    }
+
+    #[test]
+    fn stats_zero_elapsed_is_safe() {
+        let e = Engine::new("ab");
+        let s = e.stats(std::time::Duration::from_secs(0));
+        assert_eq!(s.cpm, 0.0);
+        assert_eq!(s.mpm, 0.0);
+        assert_eq!(s.accuracy, 100.0);
     }
 }
