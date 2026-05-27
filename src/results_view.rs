@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 
 use adw::prelude::*;
-use gtk::prelude::*;
 use gtk::{Align, Box as GtkBox, Label, Orientation};
 
 use crate::engine::Stats;
@@ -68,5 +67,14 @@ mod tests {
     fn top_error_keys_empty_map() {
         let map: HashMap<char, u32> = HashMap::new();
         assert!(top_error_keys(&map, 3).is_empty());
+    }
+
+    #[test]
+    fn top_error_keys_returns_all_when_n_exceeds_len() {
+        let mut map = HashMap::new();
+        map.insert('a', 2);
+        map.insert('b', 1);
+        let top = top_error_keys(&map, 10);
+        assert_eq!(top, vec![('a', 2), ('b', 1)]);
     }
 }

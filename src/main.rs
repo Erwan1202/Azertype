@@ -74,9 +74,11 @@ fn build_ui(app: &adw::Application) {
                         st.error_flash = false;
                         let elapsed = st.started_at.unwrap().elapsed();
                         let stats = st.engine.stats(elapsed);
+                        drop(st);
                         let results = results_view::build(&stats);
                         stack.add_named(&results, Some("results"));
                         stack.set_visible_child_name("results");
+                        return glib::Propagation::Stop;
                     }
                 }
             } else {
