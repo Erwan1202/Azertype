@@ -1,3 +1,6 @@
+use gtk::prelude::*;
+use gtk::{Align, Box as GtkBox, Justification, Label, Orientation};
+
 use crate::engine::{CharStatus, Engine};
 
 fn escape_pango(c: char) -> String {
@@ -27,6 +30,27 @@ pub fn render_markup(engine: &Engine, error: bool) -> String {
         out.push_str(&span);
     }
     out
+}
+
+pub fn build() -> (GtkBox, Label) {
+    let container = GtkBox::builder()
+        .orientation(Orientation::Vertical)
+        .valign(Align::Center)
+        .halign(Align::Center)
+        .margin_top(48)
+        .margin_bottom(48)
+        .margin_start(48)
+        .margin_end(48)
+        .build();
+
+    let label = Label::builder()
+        .wrap(true)
+        .justify(Justification::Center)
+        .build();
+    label.add_css_class("title-2");
+
+    container.append(&label);
+    (container, label)
 }
 
 #[cfg(test)]
