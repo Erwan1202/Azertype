@@ -1,0 +1,67 @@
+use crate::engine::{CharStatus, Engine};
+
+fn escape_pango(c: char) -> String {
+    match c {
+        '&' => "&amp;".to_string(),
+        '<' => "&lt;".to_string(),
+        '>' => "&gt;".to_string(),
+        other => other.to_string(),
+    }
+}
+
+pub fn render_markup(engine: &Engine, error: bool) -> String {
+    let mut out = String::new();
+    for (i, &c) in engine.target().iter().enumerate() {
+        let e = escape_pango(c);
+        let span = match engine.status_at(i) {
+            CharStatus::Correct => format!("<span foreground=\"#26a269\">{e}</span>"),
+            CharStatus::Current => {
+                if error {
+                    format!("<span background=\"#e01b24\" foreground=\"#ffffff\">{e}</span>")
+                } else {
+                    format!("<span underline=\"single\" foreground=\"#1c71d8\">{e}</span>")
+                }
+            }
+            CharStatus::Pending => format!("<span foreground=\"#9a9996\">{e}</span>"),
+        };
+        out.push_str(&span);
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn renders_correct_then_current() {
+        let mut e = Engine::new("ab");
+        e.input('a');
+        let m = render_markup(&e, false);
+        assert_eq!(
+            m,
+            "<span foreground=\"#26a269\">a</span>\
+<span underline=\"single\" foreground=\"#1c71d8\">b</span>"
+        );
+    }
+
+    #[test]
+    fn current_char_is_red_on_error() {
+        let e = Engine::new("a");
+        let m = render_markup(&e, true);
+        assert_eq!(
+            m,
+            "<span background=\"#e01b24\" foreground=\"#ffffff\">a</span>"
+        );
+    }
+
+    #[test]
+    fn escapes_pango_special_chars() {
+        let e = Engine::new("<");
+        let m = render_markup(&e, false);
+        assert_eq!(
+            m,
+            "<span underline=\"single\" foreground=\"#1c71d8\">&lt;</span>"
+        );
+    }
+}
