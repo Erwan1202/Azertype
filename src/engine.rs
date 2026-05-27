@@ -86,6 +86,9 @@ impl Engine {
     }
 
     pub fn status_at(&self, i: usize) -> CharStatus {
+        if i >= self.target.len() {
+            return CharStatus::Pending;
+        }
         if i < self.pos {
             CharStatus::Correct
         } else if i == self.pos {
@@ -100,7 +103,7 @@ impl Engine {
         let correct = self.pos as f64;
         let cpm = if minutes > 0.0 { correct / minutes } else { 0.0 };
         let mpm = cpm / 5.0;
-        let total = self.pos as u32 + self.errors;
+        let total = self.pos as u64 + u64::from(self.errors);
         let accuracy = if total > 0 {
             (self.pos as f64 / total as f64) * 100.0
         } else {
@@ -204,5 +207,33 @@ mod tests {
         assert_eq!(s.cpm, 0.0);
         assert_eq!(s.mpm, 0.0);
         assert_eq!(s.accuracy, 100.0);
+    }
+
+    #[test]
+    fn input_after_finished_is_noop() {
+        let mut e = Engine::new("a");
+        assert_eq!(e.input('a'), InputResult::Finished);
+        assert_eq!(e.input('x'), InputResult::Finished);
+        assert_eq!(e.errors(), 0);
+        assert_eq!(e.position(), 1);
+    }
+
+    #[test]
+    fn empty_target_is_immediately_finished() {
+        let mut e = Engine::new("");
+        assert!(e.is_finished());
+        assert_eq!(e.input('a'), InputResult::Finished);
+        assert_eq!(e.target().len(), 0);
+    }
+
+    #[test]
+    fn stats_errors_only_accuracy_is_zero() {
+        let mut e = Engine::new("ab");
+        e.input('z');
+        e.input('y');
+        let s = e.stats(std::time::Duration::from_secs(60));
+        assert_eq!(s.accuracy, 0.0);
+        assert_eq!(s.errors, 2);
+        assert_eq!(s.cpm, 0.0);
     }
 }

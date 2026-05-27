@@ -64,4 +64,17 @@ mod tests {
             "<span underline=\"single\" foreground=\"#1c71d8\">&lt;</span>"
         );
     }
+
+    #[test]
+    fn finished_engine_renders_all_correct() {
+        let mut e = Engine::new("ab");
+        e.input('a');
+        e.input('b');
+        let m = render_markup(&e, false);
+        assert_eq!(
+            m,
+            "<span foreground=\"#26a269\">a</span>\
+<span foreground=\"#26a269\">b</span>"
+        );
+    }
 }
