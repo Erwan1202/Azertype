@@ -1,5 +1,6 @@
 mod engine;
 mod frappe_view;
+mod results_view;
 
 use adw::prelude::*;
 use gtk::glib;
