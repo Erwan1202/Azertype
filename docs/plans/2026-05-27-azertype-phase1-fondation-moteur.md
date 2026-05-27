@@ -147,7 +147,7 @@ mod tests {
 
 - [ ] **Step 2 : Lancer les tests pour vérifier qu'ils échouent**
 
-Run : `cargo test --lib engine`
+Run : `cargo test engine`
 Expected : ÉCHEC à la compilation (`cannot find type Engine`, `InputResult`, etc.).
 
 - [ ] **Step 3 : Écrire l'implémentation minimale**
@@ -246,7 +246,7 @@ impl Engine {
 
 - [ ] **Step 4 : Lancer les tests pour vérifier qu'ils passent**
 
-Run : `cargo test --lib engine`
+Run : `cargo test engine`
 Expected : 6 tests PASS.
 
 - [ ] **Step 5 : Commit**
@@ -303,7 +303,7 @@ Dans `src/engine.rs`, ajouter ces tests à l'intérieur du `mod tests` existant 
 
 - [ ] **Step 2 : Lancer les tests pour vérifier qu'ils échouent**
 
-Run : `cargo test --lib engine`
+Run : `cargo test engine`
 Expected : ÉCHEC compilation (`no method named stats`, `no type Stats`).
 
 - [ ] **Step 3 : Écrire l'implémentation**
@@ -345,7 +345,7 @@ Et ajouter cette méthode dans le bloc `impl Engine` (après `status_at`) :
 
 - [ ] **Step 4 : Lancer les tests pour vérifier qu'ils passent**
 
-Run : `cargo test --lib engine`
+Run : `cargo test engine`
 Expected : 9 tests PASS au total.
 
 - [ ] **Step 5 : Commit**
@@ -416,7 +416,7 @@ mod tests {
 
 - [ ] **Step 3 : Lancer les tests pour vérifier qu'ils échouent**
 
-Run : `cargo test --lib frappe_view`
+Run : `cargo test frappe_view`
 Expected : ÉCHEC compilation (`cannot find function render_markup`).
 
 - [ ] **Step 4 : Écrire l'implémentation**
@@ -455,7 +455,7 @@ pub fn render_markup(engine: &Engine, error: bool) -> String {
 
 - [ ] **Step 5 : Lancer les tests pour vérifier qu'ils passent**
 
-Run : `cargo test --lib frappe_view`
+Run : `cargo test frappe_view`
 Expected : 3 tests PASS.
 
 - [ ] **Step 6 : Commit**
@@ -622,7 +622,7 @@ mod tests {
 
 - [ ] **Step 3 : Lancer le test pour vérifier qu'il échoue**
 
-Run : `cargo test --lib results_view`
+Run : `cargo test results_view`
 Expected : ÉCHEC compilation (`cannot find function top_error_keys`).
 
 - [ ] **Step 4 : Écrire l'implémentation**
@@ -676,7 +676,7 @@ pub fn build(stats: &Stats) -> GtkBox {
 
 - [ ] **Step 5 : Lancer les tests pour vérifier qu'ils passent**
 
-Run : `cargo test --lib results_view`
+Run : `cargo test results_view`
 Expected : 2 tests PASS.
 
 - [ ] **Step 6 : Compiler l'ensemble**
